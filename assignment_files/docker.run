@@ -1,0 +1,8 @@
+#! /bin/bash
+# Run docker container named dmss, interactive mode with hostname dmss_container, mounting shared dir ./included files, immediately attach
+#docker run --mount type=bind,target=/work/included_files,src="$(pwd)/included_files" ---name dmss_container --hostname emulator_sissel -it dmss 
+
+# Run docker container named dmss, detached mode with hostname dmss_container, mounting shared dir ./included files
+docker run  --mount type=bind,target=/work/included_files,src="$(pwd)/included_files" --rm --name dmss_container --hostname sissel -dit dmss 
+echo "Attaching to docker container, ctrl-p ctrl-q to detach, enter command \"exit\" to stop container"
+docker attach dmss_container
