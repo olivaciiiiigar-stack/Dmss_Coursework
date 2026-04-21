@@ -1,0 +1,75 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{setspace}
+\usepackage[hidelinks]{hyperref}
+
+\title{DMSS Coursework Report (Part A: Verified Boot)}
+\author{Team Member A}
+\date{\today}
+
+\begin{document}
+\maketitle
+\onehalfspacing
+
+\section*{Part A Summary}
+This section documents the Verified Boot workflow on the provided QEMU + U-Boot platform.
+The goal is to show both successful verified boot and tamper detection.
+
+\section*{Figure 1: Signature Verification Success}
+\begin{figure}[H]
+  \centering
+  % Replace with your screenshot path/file name
+  \includegraphics[width=\textwidth]{figures/01_signature_verification_success.png}
+  \caption{U-Boot verifies the FIT image signature successfully. Key evidence includes the log lines ``Performing signature check'', ``sha256,rsa2048:verification+'' and ``Signature verification succeeded!!!''.}
+  \label{fig:verified-success}
+\end{figure}
+
+\noindent
+\textbf{Explanation:} This screenshot proves that U-Boot accepted the signed FIT configuration using the embedded public key in the rebuilt device tree. Therefore, the root-of-trust check is active and passed for the untampered image.
+
+\section*{Figure 2: Normal Kernel Boot After Verification}
+\begin{figure}[H]
+  \centering
+  % Replace with your screenshot path/file name
+  \includegraphics[width=\textwidth]{figures/02_kernel_boot_after_verification.png}
+  \caption{System proceeds to OS boot after successful signature verification. Evidence includes ``Starting kernel ...'' and Linux boot logs such as ``Booting Linux on physical CPU''.}
+  \label{fig:kernel-boot}
+\end{figure}
+
+\noindent
+\textbf{Explanation:} This screenshot confirms the expected trusted boot path: verify signature first, then load and boot kernel/ramdisk/FDT. It demonstrates that valid signed artifacts are allowed to execute.
+
+\section*{Figure 3: Tampered Image Rejected}
+\begin{figure}[H]
+  \centering
+  % Replace with your screenshot path/file name
+  \includegraphics[width=\textwidth]{figures/03_tampered_image_rejected.png}
+  \caption{Tampering detection result. The modified FIT image fails integrity checks, shown by ``Bad hash value for 'hash-1''', ``Bad Data Hash'', and ``ERROR -2: can't get kernel image!''.}
+  \label{fig:tamper-fail}
+\end{figure}
+
+\noindent
+\textbf{Explanation:} This screenshot demonstrates that post-signing modification is detected and blocked. The platform refuses to boot a tampered image, which is the core security property expected from Verified Boot.
+
+\section*{Figure 4: QEMU Boot Configuration Used}
+\begin{figure}[H]
+  \centering
+  % Replace with your screenshot path/file name
+  \includegraphics[width=\textwidth]{figures/04_run_qemu_script.png}
+  \caption{Boot script configuration used for Part A. The script rebuilds \texttt{dmss\_board\_rebuilt.dtb} from DTS and launches QEMU with FIT loading parameters.}
+  \label{fig:run-qemu-script}
+\end{figure}
+
+\noindent
+\textbf{Explanation:} This screenshot documents the exact setup used for reproducibility. The script includes DTB rebuild via \texttt{dtc} and QEMU loader arguments for both the board DTB and signed FIT image.
+
+\section*{Conclusion (Part A)}
+The evidence shows that Verified Boot is functioning on this emulated platform:
+(1) valid signed images boot successfully;
+(2) tampered images are rejected before kernel boot.
+This satisfies the Part A requirement to establish and validate a root of trust behavior in the assignment environment.
+
+\end{document}
